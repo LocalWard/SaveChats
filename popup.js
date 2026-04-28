@@ -4,11 +4,13 @@ function detectPlatform(url) {
   if (!url) return null;
   if (url.startsWith('https://chatgpt.com/') || url.startsWith('https://chat.openai.com/')) return 'chatgpt';
   if (url.startsWith('https://claude.ai/')) return 'claude';
+  if (url.startsWith('https://gemini.google.com/')) return 'gemini';
   return null;
 }
 
 function renderDownloadUI(platform) {
-  const label = platform === 'claude' ? 'Claude' : 'ChatGPT';
+  const labelMap = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini' };
+  const label = labelMap[platform] || platform;
   container.innerHTML = `
     <div class="content">
       <p class="description">Downloads the current ${label} conversation as a <code>.md</code> file.</p>
@@ -68,7 +70,7 @@ function renderNotSupported() {
   container.innerHTML = `
     <div class="not-on-chatgpt">
       <strong>Not on a supported site</strong>
-      Navigate to chatgpt.com or claude.ai and open a conversation to download it.
+      Navigate to chatgpt.com, claude.ai, or gemini.google.com and open a conversation to download it.
     </div>
   `;
 }

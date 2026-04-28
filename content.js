@@ -93,6 +93,7 @@ function getPlatform() {
   const host = window.location.hostname;
   if (host === 'claude.ai') return 'claude';
   if (host === 'chatgpt.com' || host === 'chat.openai.com') return 'chatgpt';
+  if (host === 'gemini.google.com') return 'gemini';
   return null;
 }
 
@@ -194,10 +195,76 @@ function extractClaudeMessages() {
   return messages;
 }
 
+// ── Gemini ───────────────────────────────────────────────────────────────────
+
+function getGeminiTitle() {
+  const title = document.title;
+  if (title) {
+    const cleaned = title.replace(/\s*[-|]\s*Gemini\s*$/i, '').trim();
+    if (cleaned && cleaned !== 'Gemini') return cleaned;
+  }
+  // Fall back to the first user message text
+  const firstQuery = document.querySelector(
+    'user-query .query-text, .user-query-text, .conversation-turn .query-text'
+  );
+  if (firstQuery) {
+    const text = firstQuery.textContent.trim().slice(0, 60);
+    if (text) return text;
+  }
+  return 'Gemini Conversation';
+}
+
+function extractGeminiMessages() {
+  const messages = [];
+
+  const turns = document.querySelectorAll('conversation-turn, .conversation-turn');
+  for (const turn of turns) {
+    // User message
+    const userEl = turn.querySelector(
+      'user-query .query-text, .user-query-text, .query-text'
+    );
+    if (userEl) {
+      const text = userEl.textContent.trim();
+      if (text) messages.push({ role: 'user', text });
+      continue;
+    }
+
+    // Model message
+    const modelEl = turn.querySelector(
+      'model-response .response-content, model-response .markdown, .response-container .markdown, .model-response-text'
+    );
+    if (modelEl) {
+      const text = htmlToMarkdown(modelEl);
+      if (text) messages.push({ role: 'assistant', text });
+    }
+  }
+
+  // Fallback: query for user/model elements outside turn wrappers
+  if (messages.length === 0) {
+    const userEls = document.querySelectorAll('user-query .query-text, .user-query-text');
+    const modelEls = document.querySelectorAll('model-response .response-content, model-response .markdown');
+
+    const allEls = [
+      ...Array.from(userEls).map(el => ({ el, role: 'user' })),
+      ...Array.from(modelEls).map(el => ({ el, role: 'assistant' })),
+    ].sort((a, b) =>
+      a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+    );
+
+    for (const { el, role } of allEls) {
+      const text = role === 'user' ? el.textContent.trim() : htmlToMarkdown(el);
+      if (text) messages.push({ role, text });
+    }
+  }
+
+  return messages;
+}
+
 // ── Shared ───────────────────────────────────────────────────────────────────
 
 function buildMarkdown(title, messages, platform) {
-  const source = platform === 'claude' ? 'Claude' : 'ChatGPT';
+  const sourceMap = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini' };
+  const source = sourceMap[platform] || 'Chat';
   const lines = [`# ${title}`, '', `*Exported from ${source} on ${new Date().toLocaleDateString()}*`, ''];
 
   for (const msg of messages) {
@@ -212,7 +279,8 @@ function buildMarkdown(title, messages, platform) {
 }
 
 function slugify(str, platform) {
-  const fallback = platform === 'claude' ? 'claude-conversation' : 'chatgpt-conversation';
+  const fallbackMap = { claude: 'claude-conversation', chatgpt: 'chatgpt-conversation', gemini: 'gemini-conversation' };
+  const fallback = fallbackMap[platform] || 'conversation';
   return str
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
@@ -223,15 +291,24 @@ function slugify(str, platform) {
 function downloadMarkdown() {
   const platform = getPlatform();
 
-  const messages = platform === 'claude'
-    ? extractClaudeMessages()
-    : extractChatGPTMessages();
+  const extractors = {
+    claude: extractClaudeMessages,
+    chatgpt: extractChatGPTMessages,
+    gemini: extractGeminiMessages,
+  };
+  const titleGetters = {
+    claude: getClaudeTitle,
+    chatgpt: getChatGPTTitle,
+    gemini: getGeminiTitle,
+  };
+
+  const messages = (extractors[platform] || extractChatGPTMessages)();
 
   if (messages.length === 0) {
     return { success: false, error: 'No messages found. Make sure you have a conversation open.' };
   }
 
-  const title = platform === 'claude' ? getClaudeTitle() : getChatGPTTitle();
+  const title = (titleGetters[platform] || getChatGPTTitle)();
   const markdown = buildMarkdown(title, messages, platform);
   const filename = `${slugify(title, platform)}.md`;
 
