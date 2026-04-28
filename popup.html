@@ -13,14 +13,14 @@
 
     body {
       width: 280px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #0d0d0d;
-      color: #ececec;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #F9FAFB;
+      color: #111827;
     }
 
     .header {
       padding: 16px 18px 12px;
-      border-bottom: 1px solid #2a2a2a;
+      border-bottom: 1px solid #E5E7EB;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -29,7 +29,7 @@
     .logo {
       width: 28px;
       height: 28px;
-      background: #10a37f;
+      background: #7C3AED;
       border-radius: 6px;
       display: flex;
       align-items: center;
@@ -47,11 +47,12 @@
       font-size: 15px;
       font-weight: 600;
       letter-spacing: -0.2px;
+      color: #111827;
     }
 
     .subtitle {
       font-size: 11px;
-      color: #888;
+      color: #6B7280;
       margin-top: 1px;
     }
 
@@ -61,17 +62,15 @@
 
     .description {
       font-size: 12.5px;
-      color: #aaa;
+      color: #6B7280;
       line-height: 1.5;
       margin-bottom: 14px;
     }
 
-    #download-btn {
+    #download-btn,
+    #copy-btn {
       width: 100%;
       padding: 9px 14px;
-      background: #10a37f;
-      color: white;
-      border: none;
       border-radius: 8px;
       font-size: 13.5px;
       font-weight: 500;
@@ -83,11 +82,29 @@
       transition: background 0.15s;
     }
 
-    #download-btn:hover:not(:disabled) {
-      background: #0d8f6f;
+    #download-btn {
+      background: #7C3AED;
+      color: white;
+      border: none;
     }
 
-    #download-btn:disabled {
+    #download-btn:hover:not(:disabled) {
+      background: #6D28D9;
+    }
+
+    #copy-btn {
+      background: white;
+      color: #7C3AED;
+      border: 1.5px solid #7C3AED;
+      margin-top: 8px;
+    }
+
+    #copy-btn:hover:not(:disabled) {
+      background: #F5F3FF;
+    }
+
+    #download-btn:disabled,
+    #copy-btn:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
@@ -98,6 +115,12 @@
       fill: white;
     }
 
+    #copy-btn svg {
+      width: 14px;
+      height: 14px;
+      fill: #7C3AED;
+    }
+
     .status {
       margin-top: 10px;
       font-size: 12px;
@@ -105,21 +128,21 @@
       min-height: 16px;
     }
 
-    .status.success { color: #10a37f; }
-    .status.error   { color: #e5534b; }
-    .status.info    { color: #888; }
+    .status.success { color: #7C3AED; }
+    .status.error   { color: #DC2626; }
+    .status.info    { color: #6B7280; }
 
     .not-on-chatgpt {
       padding: 14px 18px 18px;
       font-size: 12.5px;
-      color: #888;
+      color: #6B7280;
       text-align: center;
       line-height: 1.6;
     }
 
     .not-on-chatgpt strong {
       display: block;
-      color: #ccc;
+      color: #374151;
       margin-bottom: 4px;
       font-size: 13px;
     }

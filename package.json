@@ -1,0 +1,11 @@
+{
+  "name": "savechats",
+  "version": "1.1.0",
+  "type": "module",
+  "scripts": {
+    "gen:icons": "node scripts/generate-icons.js"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5"
+  }
+}

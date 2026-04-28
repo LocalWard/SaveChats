@@ -288,9 +288,8 @@ function slugify(str, platform) {
     .slice(0, 60) || fallback;
 }
 
-function downloadMarkdown() {
+function extractConversation() {
   const platform = getPlatform();
-
   const extractors = {
     claude: extractClaudeMessages,
     chatgpt: extractChatGPTMessages,
@@ -302,16 +301,31 @@ function downloadMarkdown() {
     gemini: getGeminiTitle,
   };
 
-  const messages = (extractors[platform] || extractChatGPTMessages)();
+  let messages;
+  try {
+    messages = (extractors[platform] || extractChatGPTMessages)();
+  } catch (err) {
+    console.error('[SaveChats] Extraction failed:', err);
+    return { success: false, error: 'Failed to extract conversation. Try refreshing the page.' };
+  }
 
   if (messages.length === 0) {
+    console.warn('[SaveChats] No messages found');
     return { success: false, error: 'No messages found. Make sure you have a conversation open.' };
   }
 
   const title = (titleGetters[platform] || getChatGPTTitle)();
   const markdown = buildMarkdown(title, messages, platform);
   const filename = `${slugify(title, platform)}.md`;
+  return { success: true, markdown, filename, count: messages.length };
+}
 
+function downloadMarkdown() {
+  console.log(`[SaveChats] Download triggered on platform: ${getPlatform()}`);
+  const result = extractConversation();
+  if (!result.success) return result;
+
+  const { markdown, filename, count } = result;
   const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -320,13 +334,17 @@ function downloadMarkdown() {
   a.click();
   URL.revokeObjectURL(url);
 
-  return { success: true, filename, count: messages.length };
+  console.log(`[SaveChats] Downloaded "${filename}" (${count} messages)`);
+  return { success: true, filename, count };
 }
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.action === 'download') {
-    const result = downloadMarkdown();
-    sendResponse(result);
+    sendResponse(downloadMarkdown());
+  } else if (message.action === 'copy') {
+    // Return markdown to popup so it can write to clipboard with user gesture context
+    console.log(`[SaveChats] Copy triggered on platform: ${getPlatform()}`);
+    sendResponse(extractConversation());
   }
   return true;
 });
