@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>SaveChats — Screenshot Mockups</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #0f172a;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── Nav ── */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: rgba(15,23,42,0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #1e293b;
+    display: flex;
+    gap: 8px;
+    padding: 10px 24px;
+    z-index: 100;
+  }
+  .nav button {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid #334155;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .nav button.active, .nav button:hover {
+    background: #4c1d95;
+    border-color: #7c3aed;
+    color: #fff;
+  }
+  .nav .hint {
+    margin-left: auto;
+    font-size: 12px;
+    color: #475569;
+    align-self: center;
+  }
+  .nav .capture-btn {
+    margin-left: 8px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid #065f46;
+    background: #064e3b;
+    color: #6ee7b7;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .nav .capture-btn:hover { background: #065f46; }
+
+  body.capture-mode .nav { display: none; }
+  body.capture-mode .scene.active {
+    margin-top: 0;
+    position: fixed;
+    top: 0; left: 0;
+  }
+  body.capture-mode .caption { display: none; }
+
+  /* ── Scene ── */
+  .scene {
+    display: none;
+    width: 1280px;
+    height: 800px;
+    position: relative;
+    overflow: hidden;
+    margin-top: 52px;
+  }
+  .scene.active { display: block; }
+
+  /* ── Shared background ── */
+  .bg {
+    position: absolute;
+    inset: 0;
+  }
+  .bg-1 {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+  }
+  .bg-1::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 500px 400px at 25% 65%, rgba(124,58,237,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 400px 300px at 80% 20%, rgba(99,102,241,0.08) 0%, transparent 60%);
+  }
+  .bg-2 {
+    background: linear-gradient(135deg, #0f0c1a 0%, #1c1427 50%, #0f0c1a 100%);
+  }
+  .bg-2::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 600px 400px at 30% 60%, rgba(218,119,86,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 400px 300px at 75% 25%, rgba(124,58,237,0.1) 0%, transparent 60%);
+  }
+  .bg-3 {
+    background: linear-gradient(135deg, #0f172a 0%, #071e3d 50%, #0f172a 100%);
+  }
+  .bg-3::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 500px 350px at 70% 60%, rgba(66,133,244,0.1) 0%, transparent 70%);
+  }
+
+  /* ── Browser chrome ── */
+  .browser-chrome {
+    position: absolute;
+    top: 40px; left: 80px; right: 80px;
+    background: #1e293b;
+    border-radius: 12px 12px 0 0;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 10px;
+    border: 1px solid #334155;
+    border-bottom: none;
+  }
+  .browser-dots { display: flex; gap: 6px; }
+  .browser-dots span { width: 12px; height: 12px; border-radius: 50%; }
+  .browser-dots span:nth-child(1) { background: #ef4444; }
+  .browser-dots span:nth-child(2) { background: #f59e0b; }
+  .browser-dots span:nth-child(3) { background: #22c55e; }
+  .browser-omnibox {
+    flex: 1;
+    height: 26px;
+    background: #0f172a;
+    border-radius: 6px;
+    border: 1px solid #334155;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    color: #64748b;
+    font-size: 12px;
+    margin: 0 40px;
+  }
+
+  .browser-viewport {
+    position: absolute;
+    top: 84px; left: 80px; right: 80px;
+    bottom: 40px;
+    border: 1px solid #334155;
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    overflow: hidden;
+  }
+
+  /* ── Fake ChatGPT page ── */
+  .fake-chatgpt {
+    display: flex;
+    height: 100%;
+    background: #212121;
+    font-family: ui-sans-serif, -apple-system, sans-serif;
+  }
+  .gpt-sidebar {
+    width: 260px;
+    background: #171717;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .gpt-new-chat {
+    height: 40px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.07);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .gpt-new-chat-icon { width: 16px; height: 16px; border-radius: 3px; background: rgba(255,255,255,0.3); }
+  .gpt-new-chat-text { width: 70px; height: 10px; border-radius: 3px; background: rgba(255,255,255,0.25); }
+  .gpt-sidebar-section {
+    font-size: 10px;
+    color: rgba(255,255,255,0.3);
+    padding: 6px 8px 3px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .gpt-sidebar-item {
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    gap: 8px;
+  }
+  .gpt-sidebar-item.active { background: rgba(255,255,255,0.1); }
+  .gpt-sidebar-text { height: 10px; border-radius: 3px; background: rgba(255,255,255,0.14); }
+  .gpt-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 40px 60px 80px;
+    overflow: hidden;
+    gap: 28px;
+  }
+  .gpt-msg-user {
+    align-self: flex-end;
+    background: #2f2f2f;
+    border-radius: 18px;
+    padding: 10px 16px;
+    max-width: 65%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .gpt-msg-user-line { height: 11px; border-radius: 3px; background: rgba(255,255,255,0.45); }
+  .gpt-msg-assistant { display: flex; gap: 12px; }
+  .gpt-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #19c37d;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: #000;
+    margin-top: 2px;
+  }
+  .gpt-msg-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; padding-top: 4px; }
+  .gpt-msg-line { height: 11px; border-radius: 3px; background: rgba(255,255,255,0.18); }
+  .gpt-input-bar {
+    position: absolute;
+    bottom: 52px; left: 344px; right: 164px;
+    background: #2f2f2f;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    color: rgba(255,255,255,0.25);
+    font-size: 13px;
+    font-family: ui-sans-serif, sans-serif;
+  }
+
+  /* ── Fake Claude page ── */
+  .fake-claude {
+    display: flex;
+    height: 100%;
+    background: #1c1b1c;
+    font-family: ui-sans-serif, -apple-system, sans-serif;
+  }
+  .claude-sidebar {
+    width: 240px;
+    background: #111011;
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .claude-logo-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 4px 8px 16px;
+  }
+  .claude-logo-mark { width: 24px; height: 24px; border-radius: 50%; background: #da7756; flex-shrink: 0; }
+  .claude-logo-text { width: 60px; height: 12px; border-radius: 3px; background: rgba(255,255,255,0.2); }
+  .claude-sidebar-section {
+    font-size: 10px; color: rgba(255,255,255,0.28);
+    padding: 8px 8px 3px;
+    letter-spacing: 0.07em; text-transform: uppercase;
+  }
+  .claude-sidebar-item {
+    height: 32px; border-radius: 6px;
+    display: flex; align-items: center;
+    padding: 0 10px; gap: 8px;
+  }
+  .claude-sidebar-item.active { background: rgba(218,119,86,0.12); }
+  .claude-sidebar-dot { width: 7px; height: 7px; border-radius: 50%; background: #da7756; flex-shrink: 0; }
+  .claude-sidebar-text { height: 9px; border-radius: 3px; background: rgba(255,255,255,0.13); flex: 1; }
+  .claude-main {
+    flex: 1;
+    display: flex; flex-direction: column;
+    padding: 44px 44px 80px;
+    overflow: hidden; gap: 32px;
+    max-width: 700px; margin: 0 auto; width: 100%;
+  }
+  .claude-user {
+    align-self: flex-end;
+    background: #2d2b2d;
+    border-radius: 18px 18px 4px 18px;
+    padding: 11px 16px; max-width: 72%;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .claude-user-line { height: 11px; border-radius: 3px; background: rgba(255,255,255,0.42); }
+  .claude-assistant { display: flex; flex-direction: column; gap: 7px; }
+  .claude-assistant-name {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 2px;
+  }
+  .claude-avatar { width: 22px; height: 22px; border-radius: 50%; background: #da7756; flex-shrink: 0; }
+  .claude-name-text { width: 44px; height: 9px; border-radius: 3px; background: rgba(255,255,255,0.2); }
+  .claude-line { height: 11px; border-radius: 3px; background: rgba(255,255,255,0.16); }
+
+  /* ── Fake Gemini page ── */
+  .fake-gemini {
+    display: flex;
+    height: 100%;
+    background: #fff;
+    font-family: "Google Sans", ui-sans-serif, sans-serif;
+  }
+  .gemini-sidebar {
+    width: 280px;
+    background: #f8f9fa;
+    border-right: 1px solid #e8eaed;
+    padding: 12px 8px;
+    display: flex; flex-direction: column; gap: 2px;
+    flex-shrink: 0;
+  }
+  .gemini-logo-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px 14px;
+  }
+  .gemini-logo-gem {
+    width: 30px; height: 30px;
+    background: linear-gradient(135deg, #4285f4 0%, #ea4335 50%, #fbbc04 75%, #34a853 100%);
+    border-radius: 50%; flex-shrink: 0;
+  }
+  .gemini-logo-text { width: 64px; height: 14px; border-radius: 4px; background: #dadce0; }
+  .gemini-new-chat-btn {
+    height: 40px;
+    background: #e8f0fe;
+    border-radius: 20px;
+    margin: 0 4px 10px;
+    display: flex; align-items: center;
+    padding: 0 16px; gap: 8px;
+  }
+  .gemini-plus { font-size: 20px; color: #1a73e8; font-weight: 300; line-height: 1; }
+  .gemini-new-text { width: 65px; height: 11px; border-radius: 3px; background: #1a73e8; opacity: 0.4; }
+  .gemini-sidebar-item {
+    height: 40px; border-radius: 20px;
+    display: flex; align-items: center; padding: 0 16px;
+  }
+  .gemini-sidebar-item.active { background: #e8f0fe; }
+  .gemini-sidebar-text { height: 11px; border-radius: 3px; background: #bdc1c6; }
+  .gemini-main {
+    flex: 1;
+    display: flex; flex-direction: column;
+    padding: 44px 64px 80px;
+    overflow: hidden; gap: 28px;
+    max-width: 760px; margin: 0 auto; width: 100%;
+  }
+  .gemini-user {
+    align-self: flex-end;
+    background: #f1f3f4;
+    border-radius: 18px 18px 4px 18px;
+    padding: 12px 18px; max-width: 68%;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .gemini-user-line { height: 12px; border-radius: 3px; background: #bdc1c6; }
+  .gemini-assistant { display: flex; gap: 12px; }
+  .gemini-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #4285f4 0%, #ea4335 100%);
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .gemini-lines { flex: 1; display: flex; flex-direction: column; gap: 7px; padding-top: 6px; }
+  .gemini-line { height: 12px; border-radius: 3px; background: #dadce0; }
+
+  /* ── Popup ── */
+  .popup-wrap {
+    position: absolute;
+    top: 98px; right: 94px;
+    filter: drop-shadow(0 20px 60px rgba(0,0,0,0.4)) drop-shadow(0 4px 16px rgba(0,0,0,0.25));
+    z-index: 10;
+  }
+  .popup {
+    width: 280px;
+    background: #F9FAFB;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #E5E7EB;
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  /* Header */
+  .p-header {
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid #E5E7EB;
+    display: flex; align-items: center; gap: 10px;
+    background: #F9FAFB;
+  }
+  .p-logo { width: 28px; height: 28px; flex-shrink: 0; }
+  .p-header-text { flex: 1; }
+  .p-title { font-size: 15px; font-weight: 600; letter-spacing: -0.2px; color: #111827; }
+  .p-subtitle { font-size: 11px; color: #6B7280; margin-top: 1px; }
+  .p-gear { color: #9CA3AF; flex-shrink: 0; }
+
+  /* Main content */
+  .p-content { padding: 14px 18px 18px; background: #F9FAFB; }
+  .p-description { font-size: 12.5px; color: #6B7280; line-height: 1.5; margin-bottom: 14px; }
+  .p-btn-dl {
+    width: 100%; padding: 9px 14px; border-radius: 8px;
+    font-size: 13.5px; font-weight: 500; cursor: pointer;
+    background: #7C3AED; color: white; border: none;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    font-family: inherit;
+  }
+  .p-btn-outline {
+    width: 100%; padding: 9px 14px; border-radius: 8px;
+    font-size: 13.5px; font-weight: 500; cursor: pointer;
+    background: white; color: #7C3AED; border: 1.5px solid #7C3AED;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    margin-top: 8px; font-family: inherit;
+  }
+  .p-status {
+    margin-top: 10px; font-size: 12px; text-align: center;
+    min-height: 16px; color: #7C3AED;
+  }
+
+  /* Settings */
+  .p-settings-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 18px; border-bottom: 1px solid #E5E7EB;
+    background: #F9FAFB;
+  }
+  .p-back { color: #6B7280; display: flex; align-items: center; }
+  .p-settings-title { font-size: 14px; font-weight: 600; color: #111827; letter-spacing: -0.2px; }
+  .p-settings-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 18px; border-bottom: 1px solid #E5E7EB;
+    background: #F9FAFB;
+  }
+  .p-settings-row.field-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .p-row-label { font-size: 13px; font-weight: 500; color: #111827; }
+  .p-row-sub { font-size: 11px; color: #6B7280; margin-top: 1px; }
+  .p-field-label { font-size: 11px; color: #6B7280; }
+  .p-field-val {
+    width: 100%; padding: 5px 8px; font-size: 12px;
+    font-family: monospace; color: #111827;
+    border: 1px solid #E5E7EB; border-radius: 6px; background: #F9FAFB;
+  }
+  .p-field-val.focused { border-color: #7C3AED; }
+  .p-toggle {
+    position: relative; width: 36px; height: 20px;
+    border-radius: 10px; flex-shrink: 0; background: #7C3AED;
+  }
+  .p-toggle-knob {
+    position: absolute; top: 2px; left: 18px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+  }
+  .p-test-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 18px; background: #F9FAFB;
+  }
+  .p-test-btn {
+    padding: 4px 10px; font-size: 12px; font-weight: 500;
+    border: 1px solid #E5E7EB; border-radius: 6px;
+    background: #fff; color: #111827; white-space: nowrap;
+    font-family: inherit;
+  }
+  .p-test-status { font-size: 11px; color: #059669; }
+
+  /* Caption */
+  .caption {
+    position: absolute;
+    bottom: 56px; left: 0; right: 0;
+    text-align: center;
+    color: rgba(255,255,255,0.45);
+    font-size: 12px; letter-spacing: 0.05em;
+  }
+  .caption-light { color: rgba(0,0,0,0.35); }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <button class="active" onclick="show(0, this)">1 · Download on ChatGPT</button>
+  <button onclick="show(1, this)">2 · Copy success on Claude</button>
+  <button onclick="show(2, this)">3 · Settings &amp; webhook on Gemini</button>
+  <span class="hint">1280 × 800 · Screenshot each scene</span>
+  <button class="capture-btn" onclick="toggleCapture()">⬛ Capture mode</button>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     Scene 1 — Download on ChatGPT
+     ════════════════════════════════════════════════════════════ -->
+<div class="scene active" id="s0">
+  <div class="bg bg-1"></div>
+
+  <div class="browser-chrome">
+    <div class="browser-dots"><span></span><span></span><span></span></div>
+    <div class="browser-omnibox">chatgpt.com/c/6827a3f2-1c4e-4b8d-9f2a-...</div>
+  </div>
+
+  <div class="browser-viewport">
+    <div class="fake-chatgpt">
+      <div class="gpt-sidebar">
+        <div class="gpt-new-chat">
+          <div class="gpt-new-chat-icon"></div>
+          <div class="gpt-new-chat-text"></div>
+        </div>
+        <div class="gpt-sidebar-section">Today</div>
+        <div class="gpt-sidebar-item active">
+          <div class="gpt-sidebar-text" style="width:80%;"></div>
+        </div>
+        <div class="gpt-sidebar-item">
+          <div class="gpt-sidebar-text" style="width:65%;"></div>
+        </div>
+        <div class="gpt-sidebar-item">
+          <div class="gpt-sidebar-text" style="width:72%;"></div>
+        </div>
+        <div class="gpt-sidebar-section">Yesterday</div>
+        <div class="gpt-sidebar-item">
+          <div class="gpt-sidebar-text" style="width:60%;"></div>
+        </div>
+        <div class="gpt-sidebar-item">
+          <div class="gpt-sidebar-text" style="width:75%;"></div>
+        </div>
+        <div class="gpt-sidebar-item">
+          <div class="gpt-sidebar-text" style="width:55%;"></div>
+        </div>
+        <div class="gpt-sidebar-item">
+          <div class="gpt-sidebar-text" style="width:68%;"></div>
+        </div>
+      </div>
+
+      <div class="gpt-main">
+        <div class="gpt-msg-user">
+          <div class="gpt-msg-user-line" style="width:280px;"></div>
+          <div class="gpt-msg-user-line" style="width:200px;"></div>
+        </div>
+        <div class="gpt-msg-assistant">
+          <div class="gpt-avatar">G</div>
+          <div class="gpt-msg-lines">
+            <div class="gpt-msg-line" style="width:93%;"></div>
+            <div class="gpt-msg-line" style="width:87%;"></div>
+            <div class="gpt-msg-line" style="width:90%;"></div>
+            <div class="gpt-msg-line" style="width:75%;"></div>
+            <div class="gpt-msg-line" style="width:82%;"></div>
+            <div class="gpt-msg-line" style="width:58%;"></div>
+          </div>
+        </div>
+        <div class="gpt-msg-user">
+          <div class="gpt-msg-user-line" style="width:220px;"></div>
+        </div>
+        <div class="gpt-msg-assistant">
+          <div class="gpt-avatar">G</div>
+          <div class="gpt-msg-lines">
+            <div class="gpt-msg-line" style="width:96%;"></div>
+            <div class="gpt-msg-line" style="width:88%;"></div>
+            <div class="gpt-msg-line" style="width:70%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="gpt-input-bar">Message ChatGPT</div>
+  </div>
+
+  <div class="popup-wrap">
+    <div class="popup">
+      <div class="p-header">
+        <img class="p-logo" src="../icons/icon32.png" alt="">
+        <div class="p-header-text">
+          <div class="p-title">SaveChats</div>
+          <div class="p-subtitle">ChatGPT, Claude &amp; Gemini → Markdown</div>
+        </div>
+        <svg class="p-gear" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+        </svg>
+      </div>
+      <div class="p-content">
+        <p class="p-description">Save the current ChatGPT conversation as Markdown.</p>
+        <button class="p-btn-dl">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          Download as Markdown
+        </button>
+        <button class="p-btn-outline">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#7C3AED"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+          Copy to Clipboard
+        </button>
+        <button class="p-btn-outline">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#7C3AED"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          Send to Webhook
+        </button>
+        <div class="p-status" style="visibility:hidden;">placeholder</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="caption">One click to save any ChatGPT, Claude, or Gemini conversation as Markdown</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     Scene 2 — Copy success on Claude
+     ════════════════════════════════════════════════════════════ -->
+<div class="scene" id="s1">
+  <div class="bg bg-2"></div>
+
+  <div class="browser-chrome">
+    <div class="browser-dots"><span></span><span></span><span></span></div>
+    <div class="browser-omnibox">claude.ai/chat/8f4b2e1a-3d7c-4a9e-b2f5-...</div>
+  </div>
+
+  <div class="browser-viewport">
+    <div class="fake-claude">
+      <div class="claude-sidebar">
+        <div class="claude-logo-row">
+          <div class="claude-logo-mark"></div>
+          <div class="claude-logo-text"></div>
+        </div>
+        <div class="claude-sidebar-section">Projects</div>
+        <div class="claude-sidebar-item">
+          <div class="claude-sidebar-text" style="width:75%;"></div>
+        </div>
+        <div class="claude-sidebar-item">
+          <div class="claude-sidebar-text" style="width:60%;"></div>
+        </div>
+        <div class="claude-sidebar-section" style="margin-top:6px;">Recents</div>
+        <div class="claude-sidebar-item active">
+          <div class="claude-sidebar-dot"></div>
+          <div class="claude-sidebar-text" style="width:72%;"></div>
+        </div>
+        <div class="claude-sidebar-item">
+          <div class="claude-sidebar-text" style="width:65%;"></div>
+        </div>
+        <div class="claude-sidebar-item">
+          <div class="claude-sidebar-text" style="width:78%;"></div>
+        </div>
+        <div class="claude-sidebar-item">
+          <div class="claude-sidebar-text" style="width:55%;"></div>
+        </div>
+        <div class="claude-sidebar-item">
+          <div class="claude-sidebar-text" style="width:68%;"></div>
+        </div>
+      </div>
+
+      <div class="claude-main">
+        <div class="claude-user">
+          <div class="claude-user-line" style="width:260px;"></div>
+        </div>
+        <div class="claude-assistant">
+          <div class="claude-assistant-name">
+            <div class="claude-avatar"></div>
+            <div class="claude-name-text"></div>
+          </div>
+          <div class="claude-line" style="width:95%;"></div>
+          <div class="claude-line" style="width:88%;"></div>
+          <div class="claude-line" style="width:91%;"></div>
+          <div class="claude-line" style="width:77%;"></div>
+          <div class="claude-line" style="width:83%;"></div>
+          <div class="claude-line" style="width:54%;"></div>
+        </div>
+        <div class="claude-user">
+          <div class="claude-user-line" style="width:190px;"></div>
+          <div class="claude-user-line" style="width:140px;"></div>
+        </div>
+        <div class="claude-assistant">
+          <div class="claude-assistant-name">
+            <div class="claude-avatar"></div>
+            <div class="claude-name-text"></div>
+          </div>
+          <div class="claude-line" style="width:92%;"></div>
+          <div class="claude-line" style="width:85%;"></div>
+          <div class="claude-line" style="width:70%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="popup-wrap">
+    <div class="popup">
+      <div class="p-header">
+        <img class="p-logo" src="../icons/icon32.png" alt="">
+        <div class="p-header-text">
+          <div class="p-title">SaveChats</div>
+          <div class="p-subtitle">ChatGPT, Claude &amp; Gemini → Markdown</div>
+        </div>
+        <svg class="p-gear" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+        </svg>
+      </div>
+      <div class="p-content">
+        <p class="p-description">Save the current Claude conversation as Markdown.</p>
+        <button class="p-btn-dl" style="opacity:0.45;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          Download as Markdown
+        </button>
+        <button class="p-btn-outline" style="opacity:0.45;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#7C3AED"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+          Copy to Clipboard
+        </button>
+        <div class="p-status">Copied to clipboard (38 messages)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="caption">Copies the full conversation as clean Markdown — ready to paste into any tool</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════
+     Scene 3 — Settings & webhook on Gemini
+     ════════════════════════════════════════════════════════════ -->
+<div class="scene" id="s2">
+  <div class="bg bg-3"></div>
+
+  <div class="browser-chrome">
+    <div class="browser-dots"><span></span><span></span><span></span></div>
+    <div class="browser-omnibox" style="color:#64748b;">gemini.google.com/app/7c3e9d1b-a2f4-4e8c-...</div>
+  </div>
+
+  <div class="browser-viewport">
+    <div class="fake-gemini">
+      <div class="gemini-sidebar">
+        <div class="gemini-logo-row">
+          <div class="gemini-logo-gem"></div>
+          <div class="gemini-logo-text"></div>
+        </div>
+        <div class="gemini-new-chat-btn">
+          <span class="gemini-plus">+</span>
+          <div class="gemini-new-text"></div>
+        </div>
+        <div class="gemini-sidebar-item active">
+          <div class="gemini-sidebar-text" style="width:72%;"></div>
+        </div>
+        <div class="gemini-sidebar-item">
+          <div class="gemini-sidebar-text" style="width:60%;"></div>
+        </div>
+        <div class="gemini-sidebar-item">
+          <div class="gemini-sidebar-text" style="width:78%;"></div>
+        </div>
+        <div class="gemini-sidebar-item">
+          <div class="gemini-sidebar-text" style="width:52%;"></div>
+        </div>
+        <div class="gemini-sidebar-item">
+          <div class="gemini-sidebar-text" style="width:65%;"></div>
+        </div>
+      </div>
+
+      <div class="gemini-main">
+        <div class="gemini-user">
+          <div class="gemini-user-line" style="width:240px;"></div>
+        </div>
+        <div class="gemini-assistant">
+          <div class="gemini-avatar"></div>
+          <div class="gemini-lines">
+            <div class="gemini-line" style="width:92%;"></div>
+            <div class="gemini-line" style="width:86%;"></div>
+            <div class="gemini-line" style="width:89%;"></div>
+            <div class="gemini-line" style="width:63%;"></div>
+          </div>
+        </div>
+        <div class="gemini-user">
+          <div class="gemini-user-line" style="width:190px;"></div>
+          <div class="gemini-user-line" style="width:145px;"></div>
+        </div>
+        <div class="gemini-assistant">
+          <div class="gemini-avatar"></div>
+          <div class="gemini-lines">
+            <div class="gemini-line" style="width:94%;"></div>
+            <div class="gemini-line" style="width:80%;"></div>
+            <div class="gemini-line" style="width:87%;"></div>
+            <div class="gemini-line" style="width:71%;"></div>
+            <div class="gemini-line" style="width:52%;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="popup-wrap">
+    <div class="popup">
+      <div class="p-settings-header">
+        <div class="p-back">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="16" height="16">
+            <path d="M10 3L6 8l4 5"/>
+          </svg>
+        </div>
+        <span class="p-settings-title">Settings</span>
+      </div>
+
+      <div class="p-settings-row">
+        <div>
+          <div class="p-row-label">Webhook</div>
+          <div class="p-row-sub">POST conversation to a custom URL</div>
+        </div>
+        <div class="p-toggle"><div class="p-toggle-knob"></div></div>
+      </div>
+
+      <div class="p-settings-row field-row">
+        <label class="p-field-label">Endpoint URL</label>
+        <div class="p-field-val focused">https://my-app.com/ingest</div>
+      </div>
+
+      <div class="p-settings-row field-row">
+        <label class="p-field-label">Bearer token (optional)</label>
+        <div class="p-field-val" style="letter-spacing:2px;color:#9CA3AF;">••••••••••••</div>
+      </div>
+
+      <div class="p-test-row">
+        <button class="p-test-btn">Test connection</button>
+        <span class="p-test-status">Last synced 2:41 PM</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="caption">Optional webhook — POST any conversation directly to your own endpoint</div>
+</div>
+
+
+<script>
+function show(idx, btn) {
+  document.querySelectorAll('.scene').forEach((s, i) => {
+    s.classList.toggle('active', i === idx)
+  })
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'))
+  btn.classList.add('active')
+}
+
+function toggleCapture() {
+  const on = document.body.classList.toggle('capture-mode')
+  const btn = document.querySelector('.capture-btn')
+  btn.textContent = on ? '✕ Exit capture mode' : '⬛ Capture mode'
+  if (on) window.resizeTo(1280, 800)
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.classList.contains('capture-mode')) {
+    toggleCapture()
+  }
+})
+</script>
+</body>
+</html>

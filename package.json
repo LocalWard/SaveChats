@@ -3,7 +3,8 @@
   "version": "1.1.0",
   "type": "module",
   "scripts": {
-    "gen:icons": "node scripts/generate-icons.js"
+    "gen:icons": "node scripts/generate-icons.js",
+    "build:zip": "node scripts/build-zip.js"
   },
   "devDependencies": {
     "sharp": "^0.33.5"
