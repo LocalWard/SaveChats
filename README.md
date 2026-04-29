@@ -54,3 +54,9 @@ Assistant response here
 - **0 messages extracted** — the platform's HTML structure may have changed. Open DevTools on the page, filter the console by `[SaveChats]`, and check the output. The DOM selectors in `content.js` likely need updating.
 - **"Could not connect"** — try refreshing the page, then click the extension again.
 - **Popup not responding** — right-click the extension icon → Inspect Popup to see errors.
+
+## LocalWard
+
+SaveChats is part of [LocalWard](https://localward.com) — a collection of focused, privacy-first browser tools built to stay trustworthy over the long term. Local-first by default, open source always.
+
+[localward.com](https://localward.com) · [GitHub](https://github.com/LocalWard)
