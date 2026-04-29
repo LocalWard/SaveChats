@@ -32,6 +32,10 @@
       flex-shrink: 0;
     }
 
+    .header-text {
+      flex: 1;
+    }
+
     .title {
       font-size: 15px;
       font-weight: 600;
@@ -45,6 +49,25 @@
       margin-top: 1px;
     }
 
+    .gear-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #9CA3AF;
+      padding: 4px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      transition: color 0.15s;
+    }
+
+    .gear-btn:hover {
+      color: #6B7280;
+    }
+
+    /* ── Main content ── */
+
     .content {
       padding: 14px 18px 18px;
     }
@@ -57,7 +80,8 @@
     }
 
     #download-btn,
-    #copy-btn {
+    #copy-btn,
+    #webhook-btn {
       width: 100%;
       padding: 9px 14px;
       border-radius: 8px;
@@ -81,19 +105,22 @@
       background: #6D28D9;
     }
 
-    #copy-btn {
+    #copy-btn,
+    #webhook-btn {
       background: white;
       color: #7C3AED;
       border: 1.5px solid #7C3AED;
       margin-top: 8px;
     }
 
-    #copy-btn:hover:not(:disabled) {
+    #copy-btn:hover:not(:disabled),
+    #webhook-btn:hover:not(:disabled) {
       background: #F5F3FF;
     }
 
     #download-btn:disabled,
-    #copy-btn:disabled {
+    #copy-btn:disabled,
+    #webhook-btn:disabled {
       opacity: 0.5;
       cursor: not-allowed;
     }
@@ -104,7 +131,8 @@
       fill: white;
     }
 
-    #copy-btn svg {
+    #copy-btn svg,
+    #webhook-btn svg {
       width: 14px;
       height: 14px;
       fill: #7C3AED;
@@ -135,15 +163,177 @@
       margin-bottom: 4px;
       font-size: 13px;
     }
+
+    /* ── Settings view ── */
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-bottom: 1px solid #E5E7EB;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #6B7280;
+      padding: 2px 4px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      transition: color 0.15s;
+    }
+
+    .back-btn:hover {
+      color: #111827;
+    }
+
+    .settings-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #111827;
+      letter-spacing: -0.2px;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      border-bottom: 1px solid #E5E7EB;
+    }
+
+    .settings-row.field-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .row-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #111827;
+    }
+
+    .row-sub {
+      font-size: 11px;
+      color: #6B7280;
+      margin-top: 1px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      color: #6B7280;
+      margin-bottom: 4px;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 5px 8px;
+      font-size: 12px;
+      font-family: monospace;
+      color: #111827;
+      border: 1px solid #E5E7EB;
+      border-radius: 6px;
+      background: #F9FAFB;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .field-input:focus {
+      border-color: #7C3AED;
+    }
+
+    .field-error {
+      font-size: 11px;
+      color: #DC2626;
+      margin-top: 4px;
+    }
+
+    /* ── Test button row ── */
+
+    .test-row {
+      gap: 10px;
+      border-bottom: none;
+    }
+
+    .test-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      flex-shrink: 0;
+      border: 1px solid #E5E7EB;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #fff;
+      color: #111827;
+      white-space: nowrap;
+    }
+
+    .test-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .test-status {
+      font-size: 11px;
+      color: #6B7280;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    /* ── Toggle ── */
+
+    .toggle {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      background-color: #D1D5DB;
+      transition: background-color 0.2s;
+    }
+
+    .toggle--on {
+      background-color: #7C3AED;
+    }
+
+    .toggle-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: #fff;
+      transition: left 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+      pointer-events: none;
+    }
+
+    .toggle--on .toggle-knob {
+      left: 18px;
+    }
   </style>
 </head>
 <body>
   <div class="header">
     <img class="logo" src="icons/icon32.png" alt="SaveChats">
-    <div>
+    <div class="header-text">
       <div class="title">SaveChats</div>
       <div class="subtitle">ChatGPT, Claude &amp; Gemini → Markdown</div>
     </div>
+    <button id="settings-btn" class="gear-btn" title="Settings">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+      </svg>
+    </button>
   </div>
 
   <div id="main-content"></div>
